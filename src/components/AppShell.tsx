@@ -1,0 +1,83 @@
+"use client";
+
+import { useAppContext } from "@/contexts/AppContext";
+import { cn } from "@/lib/utils";
+import { Moon, Sun, TriangleAlert, Zap } from 'lucide-react';
+
+import ModeSwitcher from './ModeSwitcher';
+import UserView from './user/UserView';
+import AgentView from './agent/AgentView';
+import ShelterView from './shelter/ShelterView';
+import EmergencyBanner from "./EmergencyBanner";
+import { Button } from "./ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import type { Language } from "@/lib/types";
+
+export default function AppShell() {
+  const { mode, isEmergencyMode, toggleEmergencyMode, language, setLanguage } = useAppContext();
+
+  const renderView = () => {
+    switch (mode) {
+      case 'User':
+        return <UserView />;
+      case 'Agent':
+        return <AgentView />;
+      case 'Shelter':
+        return <ShelterView />;
+      default:
+        return <UserView />;
+    }
+  };
+
+  return (
+    <div className={cn("min-h-screen w-full", isEmergencyMode ? 'emergency-mode' : '')}>
+      <div className="flex flex-col min-h-screen bg-background text-foreground">
+        
+        <header className="sticky top-0 z-40 w-full border-b bg-card">
+          <div className="container flex h-16 items-center space-x-4 px-4 sm:justify-between sm:space-x-0">
+            <div className="flex gap-6 md:gap-10">
+              <h1 className="font-headline text-lg font-bold flex items-center gap-2">
+                <Zap className="h-6 w-6 text-primary" />
+                ShelterConnect
+              </h1>
+            </div>
+
+            <div className="flex flex-1 items-center justify-end space-x-4">
+              <nav className="flex items-center space-x-2">
+                <ModeSwitcher />
+                <Select value={language} onValueChange={(value) => setLanguage(value as Language)}>
+                  <SelectTrigger className="w-[80px] h-9 text-xs">
+                    <SelectValue placeholder="Lang" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en">EN</SelectItem>
+                    <SelectItem value="hi">HI</SelectItem>
+                    <SelectItem value="mr">MR</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => toggleEmergencyMode()}>
+                  <TriangleAlert className={cn("h-5 w-5", isEmergencyMode ? "text-accent" : "text-muted-foreground")} />
+                  <span className="sr-only">Toggle Emergency Mode</span>
+                </Button>
+              </nav>
+            </div>
+          </div>
+        </header>
+        
+        {isEmergencyMode && <EmergencyBanner />}
+        
+        <main className="flex-1 container px-4 py-6">
+          {renderView()}
+        </main>
+        
+        <footer className="py-6 md:px-8 md:py-0 border-t bg-card">
+            <div className="container flex flex-col items-center justify-between gap-4 md:h-16 md:flex-row">
+                <p className="text-center text-sm leading-loose text-muted-foreground md:text-left">
+                    Built for India. Works offline.
+                </p>
+            </div>
+        </footer>
+      </div>
+    </div>
+  );
+}

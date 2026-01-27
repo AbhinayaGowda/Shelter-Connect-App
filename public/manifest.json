@@ -1,0 +1,21 @@
+{
+  "name": "ShelterConnect PWA",
+  "short_name": "ShelterConnect",
+  "description": "A mobile-first Progressive Web App for urban India that enables quick shelter discovery and access in low-connectivity situations.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#E8EAF6",
+  "theme_color": "#1A237E",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+    "nodes": [
+        { "id": "node-01", "area": "Dharavi", "lat": 19.0441, "lng": 72.8615 },
+        { "id": "node-02", "area": "Sion", "lat": 19.0435, "lng": 72.8643 },
+        { "id": "node-03", "area": "Matunga", "lat": 19.0278, "lng": 72.8561 },
+        { "id": "node-04", "area": "Dadar", "lat": 19.0176, "lng": 72.8478 },
+        { "id": "node-05", "area": "Bandra", "lat": 19.0544, "lng": 72.8402 }
+    ],
+    "connections": [
+        { "from": "node-01", "to": "node-02", "distance": 0.5 },
+        { "from": "node-02", "to": "node-03", "distance": 2.1 },
+        { "from": "node-03", "to": "node-04", "distance": 1.5 },
+        { "from": "node-02", "to": "node-05", "distance": 2.8 }
+    ]
+}

@@ -1,0 +1,112 @@
+{
+  "shelters": [
+    {
+      "id": "shelter001",
+      "name": "Aasra Community Shelter",
+      "location": {
+        "lat": 19.0760,
+        "lng": 72.8777,
+        "area": "Dharavi",
+        "landmark": "Near Dharavi Police Station"
+      },
+      "capacity": {
+        "total": 50,
+        "occupied": 25
+      },
+      "eligibility": {
+        "gender": ["family", "male", "female"],
+        "ageGroup": ["adult", "senior", "youth", "child"],
+        "pets": false,
+        "accessibility": ["wheelchair"]
+      },
+      "amenities": ["food", "shower", "blankets", "medical"],
+      "languages": ["hi", "mr"],
+      "contact": { "phone": "9876543210" },
+      "operatingHours": "24 Hours",
+      "rules": ["No alcohol or drugs", "Check-in by 9 PM"],
+      "isEmergencyShelter": true,
+      "lastUpdated": "2024-05-20T10:00:00Z"
+    },
+    {
+      "id": "shelter002",
+      "name": "Sahara Men's Night Shelter",
+      "location": {
+        "lat": 19.0213,
+        "lng": 72.8424,
+        "area": "Dadar",
+        "landmark": "Opposite Dadar Railway Station (West)"
+      },
+      "capacity": {
+        "total": 30,
+        "occupied": 28
+      },
+      "eligibility": {
+        "gender": ["male"],
+        "ageGroup": ["adult", "senior"],
+        "pets": false,
+        "accessibility": []
+      },
+      "amenities": ["blankets", "charging"],
+      "languages": ["hi", "mr", "en"],
+      "contact": { "phone": "9876543211" },
+      "operatingHours": "8 PM - 8 AM",
+      "rules": ["For men only"],
+      "isEmergencyShelter": false,
+      "lastUpdated": "2024-05-20T08:30:00Z"
+    },
+    {
+      "id": "shelter003",
+      "name": "St. Catherine's Home for Women & Children",
+      "location": {
+        "lat": 19.1334,
+        "lng": 72.8259,
+        "area": "Andheri",
+        "landmark": "Near Andheri Market"
+      },
+      "capacity": {
+        "total": 40,
+        "occupied": 15
+      },
+      "eligibility": {
+        "gender": ["female"],
+        "ageGroup": ["adult", "youth", "child"],
+        "pets": true,
+        "accessibility": ["wheelchair", "visual"]
+      },
+      "amenities": ["food", "shower", "blankets", "charging", "medical"],
+      "languages": ["en", "hi"],
+      "contact": { "phone": "9876543212" },
+      "operatingHours": "24 Hours",
+      "rules": ["For women and children only", "Small pets in carriers allowed"],
+      "isEmergencyShelter": true,
+      "lastUpdated": "2024-05-20T11:45:00Z"
+    },
+    {
+        "id": "shelter004",
+        "name": "Navjeevan Shelter for All",
+        "location": {
+          "lat": 18.9220,
+          "lng": 72.8347,
+          "area": "Colaba",
+          "landmark": "Behind Gateway of India"
+        },
+        "capacity": {
+          "total": 60,
+          "occupied": 55
+        },
+        "eligibility": {
+          "gender": ["any"],
+          "ageGroup": ["any"],
+          "pets": true,
+          "accessibility": ["hearing"]
+        },
+        "amenities": ["food", "shower", "charging"],
+        "languages": ["en", "hi", "mr"],
+        "contact": { "phone": "9876543213" },
+        "operatingHours": "6 PM - 9 AM",
+        "rules": ["Maintain cleanliness"],
+        "isEmergencyShelter": false,
+        "lastUpdated": "2024-05-19T22:00:00Z"
+      }
+  ]
+}
