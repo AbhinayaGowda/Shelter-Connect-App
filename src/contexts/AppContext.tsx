@@ -47,6 +47,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const { toast } = useToast();
 
+  const toggleEmergencyMode = useCallback((force?: boolean) => {
+    setEmergencyMode(prev => force !== undefined ? force : !prev);
+  }, [setEmergencyMode]);
+
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => {
@@ -74,10 +78,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
     };
   }, [isEmergencyMode, toggleEmergencyMode, toast]);
-
-  const toggleEmergencyMode = useCallback((force?: boolean) => {
-    setEmergencyMode(prev => force !== undefined ? force : !prev);
-  }, [setEmergencyMode]);
 
   const updateShelterOccupancy = (shelterId: string, newOccupancy: number) => {
     setShelters(prevShelters =>

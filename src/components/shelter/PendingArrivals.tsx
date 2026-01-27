@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Input } from '../ui/input';
-import { ShieldAlert, UserCheck, Clock } from 'lucide-radix';
+import { ShieldAlert, UserCheck, Clock } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,

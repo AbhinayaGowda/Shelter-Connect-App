@@ -3,7 +3,7 @@
 import { OTCToken } from "@/lib/types";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { Check, Copy, Printer, Share2 } from "lucide-radix";
+import { Check, Copy, Printer, Share2 } from "lucide-react";
 import { useState } from "react";
 import { useAppContext } from "@/contexts/AppContext";
 
