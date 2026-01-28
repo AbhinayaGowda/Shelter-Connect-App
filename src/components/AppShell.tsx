@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import type { AppMode, Language } from "@/lib/types";
 import { useState } from "react";
 import LoginDialog from "./auth/LoginDialog";
+import DataUsageMonitor from "./DataUsageMonitor";
 
 const MeshNetworkVis = dynamic(() => import('./emergency/MeshNetworkVis'), { ssr: false, loading: () => <div className="h-full w-full bg-black flex items-center justify-center text-white">Loading Simulation...</div> });
 
@@ -72,6 +73,7 @@ export default function AppShell() {
 
             <div className="flex flex-1 items-center justify-end space-x-4">
               <nav className="flex items-center space-x-2">
+                <DataUsageMonitor />
                 {!isEmergencyMode && <ModeSwitcher onModeChange={handleModeChange} />}
                  {mode !== 'User' && !isEmergencyMode && (
                   <Button variant="ghost" size="icon" className="h-9 w-9" onClick={logout}>
