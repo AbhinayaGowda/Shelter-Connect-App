@@ -5,12 +5,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { PersonStanding, Clock, Phone, Utensils, ShowerHead, BedDouble, Power, ShieldAlert, Languages, Star } from 'lucide-react';
+import { PersonStanding, Clock, Phone, Utensils, ShowerHead, BedDouble, Power, ShieldAlert, Languages, Star, MapPin } from 'lucide-react';
 
 interface ShelterCardProps {
     shelter: Shelter;
     distance: number;
     isEmergencyMode: boolean;
+    onSelect: () => void;
 }
 
 const amenityIcons = {
@@ -27,7 +28,7 @@ const languageMap = {
     mr: "Marathi",
 };
 
-export default function ShelterCard({ shelter, distance, isEmergencyMode }: ShelterCardProps) {
+export default function ShelterCard({ shelter, distance, isEmergencyMode, onSelect }: ShelterCardProps) {
     const walkingTime = Math.round(distance * 15); // 15 mins per km
     const capacityPercentage = (shelter.capacity.occupied / shelter.capacity.total) * 100;
 
@@ -92,10 +93,10 @@ export default function ShelterCard({ shelter, distance, isEmergencyMode }: Shel
 
             </CardContent>
             <CardFooter className="flex justify-end gap-2">
+                 <Button variant="outline" size="sm" onClick={onSelect}><MapPin className="mr-2"/>View on Map</Button>
                 {isEmergencyMode ? (
                     <>
-                        <Button className="h-16 flex-1 bg-green-600 hover:bg-green-700 text-white" size="lg">Navigate Now</Button>
-                        <Button onClick={handleShare} className="h-16 flex-1" size="lg" variant="outline">Emergency Share</Button>
+                        <Button onClick={handleShare} className="h-12 flex-1" size="lg" variant="outline">Emergency Share</Button>
                     </>
                 ) : (
                     <>

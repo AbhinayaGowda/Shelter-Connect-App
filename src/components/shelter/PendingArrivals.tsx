@@ -63,9 +63,8 @@ export default function PendingArrivals({ arrivals }: PendingArrivalsProps) {
                             <TableRow>
                                 <TableHead>OTC</TableHead>
                                 <TableHead>Type</TableHead>
-                                <TableHead>Needs</TableHead>
                                 <TableHead>Expires</TableHead>
-                                <TableHead className="text-right">Action</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -73,13 +72,8 @@ export default function PendingArrivals({ arrivals }: PendingArrivalsProps) {
                                 <TableRow key={token.id} className={cn(token.priority && "bg-destructive/10")}>
                                     <TableCell className="font-mono font-medium">{token.id} {token.priority && <ShieldAlert className="h-4 w-4 inline text-destructive ml-1"/>}</TableCell>
                                     <TableCell className="capitalize">{token.personType}</TableCell>
-                                    <TableCell>
-                                        <div className="flex gap-1 flex-wrap">
-                                            {token.specialNeeds.length > 0 ? token.specialNeeds.map(need => <Badge variant="outline" key={need}>{need}</Badge>) : 'None'}
-                                        </div>
-                                    </TableCell>
                                     <TableCell>{new Date(token.expiresAt).toLocaleTimeString()}</TableCell>
-                                    <TableCell className="text-right">
+                                    <TableCell className="text-right space-x-2">
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
                                                 <Button size="sm" variant={token.priority ? "destructive" : "default"} className={cn(isEmergencyMode && token.priority && "h-10")}>
@@ -99,6 +93,7 @@ export default function PendingArrivals({ arrivals }: PendingArrivalsProps) {
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
+                                        <Button variant="ghost" size="sm" onClick={() => updateTokenStatus(token.id, 'cancelled')}>Cancel</Button>
                                     </TableCell>
                                 </TableRow>
                             )) : (

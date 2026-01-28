@@ -3,6 +3,7 @@
 import { useAppContext } from "@/contexts/AppContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import PendingArrivals from "./PendingArrivals";
+import ActivityLog from "./ActivityLog";
 
 export default function ShelterView() {
     const { shelters, otcTokens } = useAppContext();
@@ -43,8 +44,10 @@ export default function ShelterView() {
                     </div>
                 </CardContent>
             </Card>
-
-            <PendingArrivals arrivals={arrivalsForThisShelter.filter(t => t.status === 'pending')} />
+            <div className="grid md:grid-cols-2 gap-6">
+                <PendingArrivals arrivals={arrivalsForThisShelter.filter(t => t.status === 'pending')} />
+                <ActivityLog tokens={arrivalsForThisShelter.filter(t => t.status !== 'pending')} />
+            </div>
         </div>
     );
 }
