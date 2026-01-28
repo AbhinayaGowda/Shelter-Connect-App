@@ -53,7 +53,7 @@ const allocationEngine = (shelters: Shelter[], isEmergency: boolean): Shelter | 
     } else {
         candidateShelters = sheltersWithDistance.filter(s => {
             if (s.capacity.occupied / s.capacity.total > 0.95) return false;
-            if (s.distance > 7) return false; // slightly larger radius
+            if (s.distance > 10) return false;
             return true;
         });
     }
@@ -191,7 +191,7 @@ export default function AgentView() {
                     
                     <div className="flex items-center gap-2 p-3 rounded-md bg-secondary text-secondary-foreground">
                         <MapPin className="h-5 w-5"/>
-                        <p className="text-sm">Location approximated to: <strong>Andheri East</strong></p>
+                        <p className="text-sm">Location approximated to: <strong>Mumbai Central Suburbs</strong></p>
                     </div>
 
                     <Separator />
