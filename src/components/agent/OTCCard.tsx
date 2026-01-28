@@ -22,17 +22,27 @@ export default function OTCCard({ token, onDone }: OTCCardProps) {
         setTimeout(() => setCopied(false), 2000);
     };
 
-    const handleShare = () => {
+    const handleShare = async () => {
         const message = `Shelter Allocation Code: ${token.id}\nShelter: ${token.shelterName}\nAddress: ${token.shelterAddress}\nThis code expires in ${isEmergencyMode ? 4 : 2} hours.`;
-        if (navigator.share) {
-            navigator.share({
-                title: 'Shelter Allocation Code',
-                text: message,
-            });
-        } else {
-            // Fallback for desktop or unsupported browsers
+        const shareData = {
+            title: 'Shelter Allocation Code',
+            text: message,
+        };
+
+        const fallback = () => {
             const smsUrl = `sms:?&body=${encodeURIComponent(message)}`;
             window.location.href = smsUrl;
+        };
+        
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+            } catch (error) {
+                console.error("Share API failed, falling back to SMS:", error);
+                fallback();
+            }
+        } else {
+            fallback();
         }
     };
     
