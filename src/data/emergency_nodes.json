@@ -2,20 +2,22 @@
   "nodes": [
     { "id": "dev-01", "type": "device", "lat": 19.119, "lng": 72.845 },
     { "id": "dev-02", "type": "device", "lat": 19.121, "lng": 72.848 },
+    { "id": "med-01", "type": "medical", "lat": 19.117, "lng": 72.852 },
     { "id": "dev-03", "type": "device", "lat": 19.125, "lng": 72.850 },
     { "id": "dev-04", "type": "device", "lat": 19.128, "lng": 72.844 },
     { "id": "dev-05", "type": "device", "lat": 19.130, "lng": 72.849 },
-    { "id": "dev-06", "type": "device", "lat": 19.132, "lng": 72.853 },
+    { "id": "shelter-01", "type": "shelter", "lat": 19.132, "lng": 72.855 },
     { "id": "dev-07", "type": "device", "lat": 19.135, "lng": 72.847 },
     { "id": "dev-08", "type": "device", "lat": 19.138, "lng": 72.851 },
+    { "id": "ngo-01", "type": "ngo", "lat": 19.141, "lng": 72.848 },
     { "id": "dev-09", "type": "device", "lat": 19.140, "lng": 72.845 },
     { "id": "dev-10", "type": "device", "lat": 19.142, "lng": 72.849 },
     { "id": "dev-11", "type": "device", "lat": 19.123, "lng": 72.838 },
     { "id": "dev-12", "type": "device", "lat": 19.120, "lng": 72.835 },
-    { "id": "dev-13", "type": "device", "lat": 19.127, "lng": 72.834 },
+    { "id": "police-01", "type": "police", "lat": 19.127, "lng": 72.834 },
     { "id": "dev-14", "type": "device", "lat": 19.133, "lng": 72.839 },
     { "id": "dev-15", "type": "device", "lat": 19.136, "lng": 72.836 },
-    { "id": "auth-01", "type": "authority", "lat": 19.133, "lng": 72.826 },
-    { "id": "auth-02", "type": "authority", "lat": 19.145, "lng": 72.855 }
+    { "id": "auth-01", "type": "police", "lat": 19.133, "lng": 72.826 },
+    { "id": "auth-02", "type": "shelter", "lat": 19.145, "lng": 72.855 }
   ]
 }
