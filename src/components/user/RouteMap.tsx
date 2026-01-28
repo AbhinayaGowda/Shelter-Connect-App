@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { MapContainer, TileLayer, useMap } from 'react-leaflet';
 import L, { LatLngExpression } from 'leaflet';
 import 'leaflet-routing-machine';
+import 'leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css';
+import "leaflet-defaulticon-compatibility";
 
 interface RouteMapProps {
   userLocation: LatLngExpression;
@@ -16,16 +18,6 @@ const Routing = ({ userLocation, shelterLocation }: RouteMapProps) => {
   useEffect(() => {
     if (!map) return;
 
-    // A fix for the routing machine using old icons
-    // @ts-ignore
-    delete L.Icon.Default.prototype._getIconUrl;
-    L.Icon.Default.mergeOptions({
-        iconRetinaUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png',
-        iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
-        shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
-    });
-
-
     const routingControl = L.Routing.control({
       waypoints: [
         L.latLng(userLocation),
@@ -33,7 +25,7 @@ const Routing = ({ userLocation, shelterLocation }: RouteMapProps) => {
       ],
       routeWhileDragging: true,
       lineOptions: {
-        styles: [{ color: '#2563eb', opacity: 0.8, weight: 6 }]
+        styles: [{ color: 'hsl(var(--primary))', opacity: 0.8, weight: 6 }]
       },
       show: true,
       addWaypoints: false,
@@ -44,7 +36,7 @@ const Routing = ({ userLocation, shelterLocation }: RouteMapProps) => {
           draggable: false,
           icon: L.divIcon({
               className: 'bg-transparent border-0',
-              html: `<div class="h-8 w-8 rounded-full flex items-center justify-center ${i === 0 ? 'bg-blue-500' : 'bg-green-500'} text-white font-bold shadow-lg"> ${i === 0 ? 'You' : 'S'} </div>`
+              html: `<div class="h-8 w-8 rounded-full flex items-center justify-center ${i === 0 ? 'bg-primary' : 'bg-accent'} text-primary-foreground font-bold shadow-lg"> ${i === 0 ? 'You' : 'S'} </div>`
           })
         });
         return marker;
