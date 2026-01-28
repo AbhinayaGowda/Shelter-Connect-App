@@ -44,6 +44,13 @@ const Routing = ({ userLocation, shelterLocation }: RouteMapProps) => {
     }).addTo(map);
 
     return () => {
+      // Workaround for a bug in leaflet-routing-machine:
+      // An async route request can complete after the control has been removed,
+      // causing an error. By nullifying the internal router, we prevent the
+      // callback from executing.
+      if (routingControl && (routingControl as any)._router) {
+        (routingControl as any)._router = null;
+      }
       map.removeControl(routingControl);
     };
   }, [map, userLocation, shelterLocation]);
