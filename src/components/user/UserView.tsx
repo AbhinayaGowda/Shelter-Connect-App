@@ -14,6 +14,7 @@ import { Button } from "../ui/button";
 import dynamic from 'next/dynamic';
 import { LatLngExpression } from "leaflet";
 import BluetoothShareDialog from "./BluetoothShareDialog";
+import DirectionsDialog from "./DirectionsDialog";
 
 const ShelterMap = dynamic(() => import('../StaticMap'), {
     ssr: false,
@@ -23,6 +24,7 @@ const ShelterMap = dynamic(() => import('../StaticMap'), {
 export default function UserView() {
     const { shelters, userFilters, isEmergencyMode, userLocation, fetchUserLocation, sharingShelter, setSharingShelter } = useAppContext();
     const [selectedShelter, setSelectedShelter] = useState<Shelter | null>(null);
+    const [directionsToShelter, setDirectionsToShelter] = useState<Shelter | null>(null);
     const [mapCenter, setMapCenter] = useState<LatLngExpression>(userLocation || [19.07, 72.88]);
 
     useEffect(() => {
@@ -74,6 +76,9 @@ export default function UserView() {
         {sharingShelter && (
             <BluetoothShareDialog shelter={sharingShelter} onClose={() => setSharingShelter(null)} />
         )}
+        {directionsToShelter && (
+            <DirectionsDialog shelter={directionsToShelter} onClose={() => setDirectionsToShelter(null)} />
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
             <div className="flex flex-col gap-4">
                 {!isEmergencyMode && <ShelterFilters />}
@@ -112,6 +117,7 @@ export default function UserView() {
                                     isEmergencyMode={isEmergencyMode}
                                     onSelect={() => handleCardSelection(shelter)}
                                     onShare={() => setSharingShelter(shelter)}
+                                    onGetDirections={() => setDirectionsToShelter(shelter)}
                                 />
                             </div>
                         ))}

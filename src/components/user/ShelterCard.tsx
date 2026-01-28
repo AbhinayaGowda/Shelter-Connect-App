@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { PersonStanding, Clock, Phone, Utensils, ShowerHead, BedDouble, Power, ShieldAlert, Languages, Star, MapPin, Share2 } from 'lucide-react';
+import { PersonStanding, Clock, Phone, Utensils, ShowerHead, BedDouble, Power, ShieldAlert, Languages, Star, MapPin, Share2, Route } from 'lucide-react';
 
 interface ShelterCardProps {
     shelter: Shelter;
@@ -13,6 +13,7 @@ interface ShelterCardProps {
     isEmergencyMode: boolean;
     onSelect: () => void;
     onShare: () => void;
+    onGetDirections: () => void;
 }
 
 const amenityIcons = {
@@ -29,7 +30,7 @@ const languageMap = {
     mr: "Marathi",
 };
 
-export default function ShelterCard({ shelter, distance, isEmergencyMode, onSelect, onShare }: ShelterCardProps) {
+export default function ShelterCard({ shelter, distance, isEmergencyMode, onSelect, onShare, onGetDirections }: ShelterCardProps) {
     const walkingTime = Math.round(distance * 15); // 15 mins per km
     const capacityPercentage = (shelter.capacity.occupied / shelter.capacity.total) * 100;
 
@@ -103,6 +104,7 @@ export default function ShelterCard({ shelter, distance, isEmergencyMode, onSele
                     <>
                         <Button variant="outline" size="sm" asChild><a href={`tel:${shelter.contact.phone}`}><Phone className="mr-2"/>Call</a></Button>
                         <Button size="sm" onClick={onShare}><Share2 className="mr-2"/>Share</Button>
+                        <Button size="sm" onClick={onGetDirections}><Route className="mr-2"/>Directions</Button>
                     </>
                 )}
             </CardFooter>
