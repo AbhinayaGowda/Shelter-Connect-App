@@ -12,11 +12,15 @@ const modeConfig = {
     Shelter: { icon: Building, label: 'Shelter' },
 };
 
-export default function ModeSwitcher() {
-  const { mode, setMode } = useAppContext();
+interface ModeSwitcherProps {
+    onModeChange: (mode: AppMode) => void;
+}
+
+export default function ModeSwitcher({ onModeChange }: ModeSwitcherProps) {
+  const { mode } = useAppContext();
 
   return (
-    <Tabs value={mode} onValueChange={(value) => setMode(value as AppMode)} className="hidden md:block">
+    <Tabs value={mode} onValueChange={(value) => onModeChange(value as AppMode)} className="hidden md:block">
       <TabsList>
         {(Object.keys(modeConfig) as AppMode[]).map((m) => {
             const Icon = modeConfig[m].icon;

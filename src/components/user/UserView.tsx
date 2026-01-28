@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { useAppContext } from "@/contexts/AppContext";
 import type { Shelter } from "@/lib/types";
 
@@ -12,6 +12,7 @@ import { LocateFixed, Locate } from "lucide-react";
 import { Button } from "../ui/button";
 import dynamic from 'next/dynamic';
 import { LatLngExpression } from "leaflet";
+import BluetoothShareDialog from "./BluetoothShareDialog";
 
 const ShelterMap = dynamic(() => import('../StaticMap'), {
     ssr: false,
@@ -32,14 +33,24 @@ function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon
     return d;
 }
 
-const userLocation: LatLngExpression = [19.07, 72.88]; // Mock user location in Mumbai
-
 export default function UserView() {
-    const { shelters, userFilters, isEmergencyMode } = useAppContext();
+    const { shelters, userFilters, isEmergencyMode, userLocation, fetchUserLocation, sharingShelter, setSharingShelter } = useAppContext();
     const [selectedShelter, setSelectedShelter] = useState<Shelter | null>(null);
-    const [mapCenter, setMapCenter] = useState<LatLngExpression>(userLocation);
+    const [mapCenter, setMapCenter] = useState<LatLngExpression>(userLocation || [19.07, 72.88]);
+
+    useEffect(() => {
+        fetchUserLocation();
+    }, [fetchUserLocation]);
+
+    useEffect(() => {
+        if(userLocation) {
+            setMapCenter(userLocation);
+        }
+    }, [userLocation]);
+
 
     const filteredShelters = useMemo(() => {
+        if (!userLocation) return [];
         let availableShelters = shelters.map(s => ({
             ...s,
             distance: getDistanceFromLatLonInKm(userLocation[0], userLocation[1], s.location.lat, s.location.lng)
@@ -60,7 +71,7 @@ export default function UserView() {
             if (accessibility.length > 0 && !accessibility.every(need => shelter.eligibility.accessibility.includes(need))) return false;
             return true;
         });
-    }, [shelters, userFilters, isEmergencyMode]);
+    }, [shelters, userFilters, isEmergencyMode, userLocation]);
 
     const handleCardHover = useCallback((shelter: Shelter | null) => {
         setSelectedShelter(shelter);
@@ -72,11 +83,15 @@ export default function UserView() {
     }, []);
 
     return (
+        <>
+        {sharingShelter && (
+            <BluetoothShareDialog shelter={sharingShelter} onClose={() => setSharingShelter(null)} />
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
             <div className="flex flex-col gap-4">
                 {!isEmergencyMode && <ShelterFilters />}
                 <div className="lg:hidden h-64">
-                    <ShelterMap shelters={filteredShelters} selectedShelter={selectedShelter} center={mapCenter} />
+                    <ShelterMap shelters={filteredShelters} selectedShelter={selectedShelter} center={mapCenter} userLocation={userLocation} />
                 </div>
                 {isEmergencyMode && (
                      <Alert variant="destructive">
@@ -91,7 +106,7 @@ export default function UserView() {
                     <h2 className="font-headline text-2xl font-bold tracking-tight">
                         {isEmergencyMode ? "Emergency Shelters Near You" : "Available Shelters"}
                     </h2>
-                    <Button variant="outline" size="sm" onClick={() => setMapCenter(userLocation)}>
+                    <Button variant="outline" size="sm" onClick={() => userLocation && setMapCenter(userLocation)}>
                         <Locate className="mr-2 h-4 w-4" />
                         My Location
                     </Button>
@@ -109,15 +124,33 @@ export default function UserView() {
                                     distance={shelter.distance} 
                                     isEmergencyMode={isEmergencyMode}
                                     onSelect={() => handleCardSelection(shelter)}
+                                    onShare={() => setSharingShelter(shelter)}
                                 />
                             </div>
                         ))}
+                         {filteredShelters.length === 0 && userLocation &&(
+                            <Alert>
+                                <AlertTitle>No Shelters Found</AlertTitle>
+                                <AlertDescription>
+                                    No shelters match your current filter criteria. Try adjusting your filters.
+                                </AlertDescription>
+                            </Alert>
+                         )}
+                         {!userLocation && (
+                             <Alert>
+                                <AlertTitle>Fetching location...</AlertTitle>
+                                <AlertDescription>
+                                    Please allow location access to find shelters near you.
+                                </AlertDescription>
+                            </Alert>
+                         )}
                     </div>
                 </ScrollArea>
             </div>
             <div className="hidden lg:block sticky top-24 h-[calc(100vh-12rem)]">
-                <ShelterMap shelters={filteredShelters} selectedShelter={selectedShelter} center={mapCenter} />
+                <ShelterMap shelters={filteredShelters} selectedShelter={selectedShelter} center={mapCenter} userLocation={userLocation} />
             </div>
         </div>
+        </>
     );
 }

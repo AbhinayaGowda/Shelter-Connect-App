@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css';
 import "leaflet-defaulticon-compatibility";
 
-import { MapContainer, TileLayer, Marker, Tooltip, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Tooltip, useMap, Polyline } from 'react-leaflet';
 import type { Shelter } from "@/lib/types";
 import { LatLngExpression, divIcon } from 'leaflet';
 import { Building } from 'lucide-react';
@@ -15,6 +15,7 @@ interface InteractiveMapProps {
   shelters: (Shelter & {distance: number})[];
   selectedShelter?: Shelter | null;
   center: LatLngExpression;
+  userLocation: LatLngExpression | null;
 }
 
 function ChangeView({ center, zoom }: { center: LatLngExpression, zoom: number }) {
@@ -25,7 +26,7 @@ function ChangeView({ center, zoom }: { center: LatLngExpression, zoom: number }
   return null;
 }
 
-export default function StaticMap({ shelters, selectedShelter, center }: InteractiveMapProps) {
+export default function StaticMap({ shelters, selectedShelter, center, userLocation }: InteractiveMapProps) {
   
   const createIcon = (shelter: Shelter) => {
     const isSelected = selectedShelter?.id === shelter.id;
@@ -37,6 +38,8 @@ export default function StaticMap({ shelters, selectedShelter, center }: Interac
       className: 'bg-transparent border-0'
     });
   };
+  
+  const pathOptions = { color: 'var(--primary)', dashArray: '5, 10', weight: 3 };
 
   return (
     <MapContainer center={center} zoom={13} scrollWheelZoom={true} className="w-full h-full rounded-lg shadow-lg">
@@ -45,6 +48,11 @@ export default function StaticMap({ shelters, selectedShelter, center }: Interac
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />
+      {userLocation && (
+        <Marker position={userLocation}>
+            <Tooltip>Your Location</Tooltip>
+        </Marker>
+      )}
       {shelters.map(shelter => (
         <Marker 
           key={shelter.id} 
@@ -58,6 +66,12 @@ export default function StaticMap({ shelters, selectedShelter, center }: Interac
           </Tooltip>
         </Marker>
       ))}
+      {selectedShelter && userLocation && (
+        <Polyline 
+            pathOptions={pathOptions}
+            positions={[userLocation, [selectedShelter.location.lat, selectedShelter.location.lng]]} 
+        />
+      )}
     </MapContainer>
   );
 }

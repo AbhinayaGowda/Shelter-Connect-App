@@ -5,13 +5,14 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { PersonStanding, Clock, Phone, Utensils, ShowerHead, BedDouble, Power, ShieldAlert, Languages, Star, MapPin } from 'lucide-react';
+import { PersonStanding, Clock, Phone, Utensils, ShowerHead, BedDouble, Power, ShieldAlert, Languages, Star, MapPin, Share2 } from 'lucide-react';
 
 interface ShelterCardProps {
     shelter: Shelter;
     distance: number;
     isEmergencyMode: boolean;
     onSelect: () => void;
+    onShare: () => void;
 }
 
 const amenityIcons = {
@@ -28,14 +29,14 @@ const languageMap = {
     mr: "Marathi",
 };
 
-export default function ShelterCard({ shelter, distance, isEmergencyMode, onSelect }: ShelterCardProps) {
+export default function ShelterCard({ shelter, distance, isEmergencyMode, onSelect, onShare }: ShelterCardProps) {
     const walkingTime = Math.round(distance * 15); // 15 mins per km
     const capacityPercentage = (shelter.capacity.occupied / shelter.capacity.total) * 100;
 
-    const handleShare = () => {
-        const text = `Shelter Found:\nName: ${shelter.name}\nAddress: ${shelter.location.landmark}, ${shelter.location.area}\nDirections: From ${shelter.location.landmark}, it's a short walk.`;
-        const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-        window.open(url, '_blank');
+    const handleEmergencyShare = () => {
+        const text = `URGENT - Shelter Found:\nName: ${shelter.name}\nAddress: ${shelter.location.landmark}, ${shelter.location.area}\nDirections: From ${shelter.location.landmark}, it's a short walk.`;
+        const smsUrl = `sms:?&body=${encodeURIComponent(text)}`;
+        window.location.href = smsUrl;
     };
 
     return (
@@ -96,12 +97,12 @@ export default function ShelterCard({ shelter, distance, isEmergencyMode, onSele
                  <Button variant="outline" size="sm" onClick={onSelect}><MapPin className="mr-2"/>View on Map</Button>
                 {isEmergencyMode ? (
                     <>
-                        <Button onClick={handleShare} className="h-12 flex-1" size="lg" variant="outline">Emergency Share</Button>
+                        <Button onClick={handleEmergencyShare} className="h-12 flex-1" size="lg" variant="outline">Emergency Share (SMS)</Button>
                     </>
                 ) : (
                     <>
                         <Button variant="outline" size="sm" asChild><a href={`tel:${shelter.contact.phone}`}><Phone className="mr-2"/>Call</a></Button>
-                        <Button size="sm" onClick={handleShare}>Share</Button>
+                        <Button size="sm" onClick={onShare}><Share2 className="mr-2"/>Share</Button>
                     </>
                 )}
             </CardFooter>

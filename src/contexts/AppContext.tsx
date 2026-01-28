@@ -1,11 +1,12 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import type { Shelter, OTCToken, BluetoothPacket, AppMode, Language, UserFilters } from '@/lib/types';
+import type { Shelter, OTCToken, BluetoothPacket, AppMode, Language, UserFilters, AuthState } from '@/lib/types';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import shelterData from '@/data/shelters.json';
 import bluetoothNodeData from '@/data/bluetooth_nodes.json';
 import { useToast } from "@/hooks/use-toast";
+import { LatLngExpression } from 'leaflet';
 
 interface AppContextType {
   mode: AppMode;
@@ -26,6 +27,13 @@ interface AppContextType {
   userFilters: UserFilters;
   setUserFilters: React.Dispatch<React.SetStateAction<UserFilters>>;
   pendingArrivals: OTCToken[];
+  isAuthenticated: AuthState;
+  login: (mode: AppMode, pass: string) => boolean;
+  logout: () => void;
+  sharingShelter: Shelter | null;
+  setSharingShelter: React.Dispatch<React.SetStateAction<Shelter | null>>;
+  userLocation: [number, number] | null;
+  fetchUserLocation: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -34,8 +42,13 @@ const translationsDb: { [key: string]: { [lang in Language]: string } } = {
     'shelter_name': { en: 'Shelter Name', hi: 'आश्रय का नाम', mr: 'निवारा नाव' },
 };
 
+const passwords = {
+  Agent: 'agent123',
+  Shelter: 'shelter123'
+};
+
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [mode, setMode] = useLocalStorage<AppMode>('appMode', 'User');
+  const [mode, setModeState] = useLocalStorage<AppMode>('appMode', 'User');
   const [language, setLanguage] = useLocalStorage<Language>('language', 'hi');
   const [isEmergencyMode, setEmergencyMode] = useLocalStorage<boolean>('isEmergencyMode', false);
   const [isOnline, setIsOnline] = useState<boolean>(true);
@@ -44,12 +57,52 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [otcTokens, setOtcTokens] = useLocalStorage<OTCToken[]>('otcTokens', []);
   const [bluetoothQueue, setBluetoothQueue] = useLocalStorage<BluetoothPacket[]>('bluetoothQueue', []);
   const [userFilters, setUserFilters] = useState<UserFilters>({ gender: 'any', ageGroup: 'any', pets: false, accessibility: [] });
+  
+  const [isAuthenticated, setIsAuthenticated] = useLocalStorage<AuthState>('isAuthenticated', { Agent: false, Shelter: false });
+  const [sharingShelter, setSharingShelter] = useState<Shelter | null>(null);
+  const [userLocation, setUserLocation] = useState<[number, number] | null>([19.07, 72.88]);
 
   const { toast } = useToast();
 
   const toggleEmergencyMode = useCallback((force?: boolean) => {
     setEmergencyMode(prev => force !== undefined ? force : !prev);
   }, [setEmergencyMode]);
+  
+  const setMode = (newMode: AppMode) => {
+    if (newMode !== 'User' && !isAuthenticated[newMode]) {
+      // Defer mode change until successful login
+      return; 
+    }
+    setModeState(newMode);
+  }
+
+  const login = (loginMode: AppMode, pass: string): boolean => {
+    if (loginMode !== 'User' && passwords[loginMode] === pass) {
+      setIsAuthenticated(prev => ({ ...prev, [loginMode]: true }));
+      setModeState(loginMode);
+      return true;
+    }
+    return false;
+  };
+
+  const logout = () => {
+    setIsAuthenticated(prev => ({...prev, [mode]: false}));
+    setModeState('User');
+  }
+
+  const fetchUserLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation([position.coords.latitude, position.coords.longitude]);
+        },
+        (error) => {
+          console.error("Geolocation error:", error);
+          toast({ variant: 'destructive', title: "Location Error", description: "Could not fetch your location." });
+        }
+      );
+    }
+  };
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -204,6 +257,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     userFilters,
     setUserFilters,
     pendingArrivals,
+    isAuthenticated,
+    login,
+    logout,
+    sharingShelter,
+    setSharingShelter,
+    userLocation,
+    fetchUserLocation,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

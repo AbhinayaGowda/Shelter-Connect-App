@@ -13,7 +13,7 @@ export type Shelter = {
   };
   eligibility: {
     gender: ('male' | 'female' | 'family' | 'any')[];
-    ageGroup: ('adult' | 'senior' | 'youth' | 'child')[];
+    ageGroup: ('any' | 'adult' | 'senior' | 'youth' | 'child')[];
     pets: boolean;
     accessibility: ('wheelchair' | 'visual' | 'hearing')[];
   };
@@ -77,4 +77,9 @@ export type UserFilters = {
     ageGroup: string;
     pets: boolean;
     accessibility: string[];
+};
+
+export type AuthState = {
+  Agent: boolean;
+  Shelter: boolean;
 };

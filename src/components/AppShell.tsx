@@ -2,7 +2,7 @@
 
 import { useAppContext } from "@/contexts/AppContext";
 import { cn } from "@/lib/utils";
-import { Moon, Sun, TriangleAlert, Zap } from 'lucide-react';
+import { LogOut, Moon, Sun, TriangleAlert, Zap } from 'lucide-react';
 
 import ModeSwitcher from './ModeSwitcher';
 import UserView from './user/UserView';
@@ -11,19 +11,41 @@ import ShelterView from './shelter/ShelterView';
 import EmergencyBanner from "./EmergencyBanner";
 import { Button } from "./ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import type { Language } from "@/lib/types";
+import type { AppMode, Language } from "@/lib/types";
+import { useState } from "react";
+import LoginDialog from "./auth/LoginDialog";
 
 export default function AppShell() {
-  const { mode, isEmergencyMode, toggleEmergencyMode, language, setLanguage } = useAppContext();
+  const { mode, setMode, isAuthenticated, logout, isEmergencyMode, toggleEmergencyMode, language, setLanguage } = useAppContext();
+  const [loginDialogForMode, setLoginDialogForMode] = useState<AppMode | null>(null);
+
+  const handleModeChange = (newMode: AppMode) => {
+    if (newMode !== 'User' && !isAuthenticated[newMode]) {
+      setLoginDialogForMode(newMode);
+    } else {
+      setMode(newMode);
+    }
+  };
+  
+  const onLoginSuccess = () => {
+    setLoginDialogForMode(null);
+  };
+
 
   const renderView = () => {
+    if (loginDialogForMode) {
+      return <LoginDialog mode={loginDialogForMode} onClose={() => setLoginDialogForMode(null)} onSuccess={onLoginSuccess} />;
+    }
+
     switch (mode) {
       case 'User':
         return <UserView />;
       case 'Agent':
-        return <AgentView />;
+        if (isAuthenticated.Agent) return <AgentView />;
+        break;
       case 'Shelter':
-        return <ShelterView />;
+        if (isAuthenticated.Shelter) return <ShelterView />;
+        break;
       default:
         return <UserView />;
     }
@@ -44,7 +66,13 @@ export default function AppShell() {
 
             <div className="flex flex-1 items-center justify-end space-x-4">
               <nav className="flex items-center space-x-2">
-                <ModeSwitcher />
+                <ModeSwitcher onModeChange={handleModeChange} />
+                 {mode !== 'User' && (
+                  <Button variant="ghost" size="icon" className="h-9 w-9" onClick={logout}>
+                    <LogOut className="h-5 w-5 text-muted-foreground" />
+                    <span className="sr-only">Logout</span>
+                  </Button>
+                )}
                 <Select value={language} onValueChange={(value) => setLanguage(value as Language)}>
                   <SelectTrigger className="w-[80px] h-9 text-xs">
                     <SelectValue placeholder="Lang" />
