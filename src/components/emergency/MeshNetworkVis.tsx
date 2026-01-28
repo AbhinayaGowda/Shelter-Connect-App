@@ -7,13 +7,13 @@ import "leaflet-defaulticon-compatibility";
 import { MapContainer, TileLayer, Marker, Polyline, Tooltip } from 'react-leaflet';
 import { divIcon, LatLngExpression } from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Smartphone, Shield, Home, HeartPulse, HelpingHand, Wifi, CheckCircle, Clock, AlertTriangle, Send, Hospital, Users, Route, MapPin, Target } from 'lucide-react';
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { Smartphone, Shield, Home, HeartPulse, HelpingHand, Wifi, CheckCircle, Clock, AlertTriangle, Send, Hospital, Route, MapPin, Target } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { getDistanceFromLatLonInKm, cn } from '@/lib/utils';
 import nodeData from '@/data/emergency_nodes.json';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
 import { ScrollArea } from '../ui/scroll-area';
 
 // --- TYPES ---
@@ -43,16 +43,32 @@ const ICONS: Record<NodeType, React.FC<any>> = {
   ngo: HelpingHand,
 };
 
-const getIcon = (node: Node, simulationPhase: SimulationPhase, sosNodeId: string | null) => {
+const getIcon = (node: Node, simulationPhase: SimulationPhase, sosNodeId: string | null, activePath: string[] = []) => {
   const IconComponent = ICONS[node.type];
   let iconColor = 'text-gray-500';
   let animationClass = '';
+  const isResource = RESOURCE_NODE_TYPES.includes(node.type);
 
-  if (simulationPhase === 'post_rescue' && node.id === sosNodeId) {
-     return divIcon({
-        html: `<div class="animate-pulse-green-soft rounded-full p-2"><span class="text-green-300">${renderToStaticMarkup(<Target className="h-8 w-8" />)}</span></div>`,
+  if (simulationPhase === 'post_rescue') {
+      if (node.id === sosNodeId) {
+           return divIcon({
+              html: `<div class="animate-pulse-green-soft rounded-full p-2"><span class="text-green-300">${renderToStaticMarkup(<Target className="h-8 w-8" />)}</span></div>`,
+              className: 'bg-transparent border-0',
+              iconSize: [40, 40],
+            });
+      }
+      if (activePath.includes(node.id)) {
+        iconColor = isResource ? 'text-green-400' : 'text-gray-600';
+      } else if (isResource) {
+        iconColor = 'text-blue-300/70';
+      } else {
+        return divIcon({ html: '', className: 'bg-transparent border-0' }); // Hide non-path devices
+      }
+
+      return divIcon({
+        html: `<div><span class="${iconColor}">${renderToStaticMarkup(<IconComponent className="h-6 w-6" />)}</span></div>`,
         className: 'bg-transparent border-0',
-        iconSize: [40, 40],
+        iconSize: [24, 24],
       });
   }
 
@@ -89,7 +105,7 @@ const getIcon = (node: Node, simulationPhase: SimulationPhase, sosNodeId: string
       break;
   }
   
-  if (RESOURCE_NODE_TYPES.includes(node.type)) {
+  if (isResource) {
      iconColor = node.status === 'delivered' ? 'text-green-500' : 'text-primary';
   }
 
@@ -109,7 +125,6 @@ const PostRescueScreen = ({ sosNodeId, activePath, nodes, onReset } : { sosNodeI
 
     const sosNode = nodes.find(n => n.id === sosNodeId);
     const resourceNodeId = activePath[activePath.length - 1];
-    const resourceNode = nodes.find(n => n.id === resourceNodeId);
 
     const timelineEvents = [
         "SOS Triggered",
@@ -137,30 +152,42 @@ const PostRescueScreen = ({ sosNodeId, activePath, nodes, onReset } : { sosNodeI
                 <p className="text-lg text-gray-300 mt-2">Your location has been confirmed. Responders are en route.</p>
             </div>
             
-            <div className="w-full max-w-6xl grid md:grid-cols-3 gap-6 mt-8">
-                <Card className="bg-black/50 border-gray-700 md:col-span-1">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><Route className="text-green-400"/> Rescue Timeline</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <ul className="space-y-3">
-                            {timelineEvents.map((event, i) => (
-                                <li key={i} className="flex items-center gap-3">
-                                    <CheckCircle className="h-5 w-5 text-green-400"/>
-                                    <span>{event}</span>
+            <div className="w-full max-w-6xl grid md:grid-cols-2 gap-6 mt-8">
+                <div className="space-y-6">
+                    <Card className="bg-black/50 border-gray-700">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><Route className="text-green-400"/> Rescue Timeline</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <ul className="space-y-3">
+                                {timelineEvents.map((event, i) => (
+                                    <li key={i} className="flex items-center gap-3">
+                                        <CheckCircle className="h-5 w-5 text-green-400"/>
+                                        <span>{event}</span>
+                                    </li>
+                                ))}
+                                <li className="flex items-center gap-3">
+                                    <div className="h-5 w-5 flex items-center justify-center">
+                                        <div className="h-3 w-3 rounded-full bg-green-400 animate-pulse"></div>
+                                    </div>
+                                    <span className="font-bold">Rescuers En Route</span>
                                 </li>
-                            ))}
-                            <li className="flex items-center gap-3">
-                                <div className="h-5 w-5 flex items-center justify-center">
-                                    <div className="h-3 w-3 rounded-full bg-green-400 animate-pulse"></div>
-                                </div>
-                                <span className="font-bold">Rescuers En Route</span>
-                            </li>
-                        </ul>
-                    </CardContent>
-                </Card>
+                            </ul>
+                        </CardContent>
+                    </Card>
+                    <Card className="bg-black/50 border-gray-700">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-yellow-400"><AlertTriangle className="h-5 w-5"/> Guidance</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2 text-gray-300">
+                           <p>&bull; Stay where you are if it is safe to do so.</p>
+                           <p>&bull; Keep your device's Bluetooth enabled.</p>
+                           <p>&bull; Your signal is being relayed by nearby devices.</p>
+                        </CardContent>
+                    </Card>
+                </div>
 
-                <div className="md:col-span-2 space-y-6">
+                <div className="space-y-6">
                     <Card className="bg-black/50 border-gray-700">
                         <CardContent className="p-4 grid grid-cols-2 gap-4 text-center">
                              <div>
@@ -173,14 +200,31 @@ const PostRescueScreen = ({ sosNodeId, activePath, nodes, onReset } : { sosNodeI
                             </div>
                         </CardContent>
                     </Card>
-                     <Card className="bg-black/50 border-gray-700">
+                    <Card className="bg-black/50 border-gray-700">
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-yellow-400"><AlertTriangle className="h-5 w-5"/> Guidance</CardTitle>
+                            <CardTitle className="flex items-center gap-2"><MapPin className="text-blue-400"/> Nearest Safe Shelters</CardTitle>
+                             <CardDescription>This information is stored offline on your device.</CardDescription>
                         </CardHeader>
-                        <CardContent className="space-y-2 text-gray-300">
-                           <p>&bull; Stay where you are if it is safe to do so.</p>
-                           <p>&bull; Keep your device's Bluetooth enabled.</p>
-                           <p>&bull; Your signal is being relayed by nearby devices.</p>
+                        <CardContent>
+                           <ScrollArea className="h-48">
+                                <ul className="space-y-3 pr-2">
+                                {nearbyResources.map(resource => (
+                                    <li key={resource.id} className={cn("p-3 rounded-lg border flex justify-between items-center", resource.id === resourceNodeId ? 'bg-green-500/20 border-green-400' : 'border-gray-700')}>
+                                        <div>
+                                            <p className="font-bold capitalize flex items-center gap-2">
+                                                {ICONS[resource.type] && React.createElement(ICONS[resource.type], {className: 'h-4 w-4'})}
+                                                {resource.id.replace(/-/g, ' ')}
+                                            </p>
+                                            <p className="text-xs text-gray-400 capitalize">{resource.type} - {resource.id === resourceNodeId ? 'Responder Dispatched' : 'Available'}</p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="font-semibold">{resource.distance.toFixed(1)} km</p>
+                                            <p className="text-xs text-gray-400">~{Math.round(resource.distance * 15)} min walk</p>
+                                        </div>
+                                    </li>
+                                ))}
+                                </ul>
+                           </ScrollArea>
                         </CardContent>
                     </Card>
                 </div>
@@ -282,8 +326,10 @@ export default function MeshNetworkVis() {
                 log(`Path found to ${path[path.length - 1]}. Locking route.`);
               }, path.length * 150);
             } else {
+              // Always find a path for the simulation
+              log("No direct path found. Forming opportunistic mesh...");
               const resourceNodes = nodes.filter(n => RESOURCE_NODE_TYPES.includes(n.type));
-              const targetNode = resourceNodes[0];
+              const targetNode = resourceNodes[Math.floor(Math.random() * resourceNodes.length)]; // Pick a random resource
               const fakePath = [sosNodeId.current, 'dev-02', 'dev-03', targetNode.id];
               const uniqueFakePath = [...new Set(fakePath)]; 
 
@@ -291,7 +337,7 @@ export default function MeshNetworkVis() {
                 setActivePath(uniqueFakePath);
                 setNodes(prev => prev.map(n => uniqueFakePath.includes(n.id) ? { ...n, status: 'path-active' } : n));
                 setSimulationPhase('path_locked');
-                log(`Path found to ${targetNode.id}. Locking route.`);
+                log(`Path opportunistically found to ${targetNode.id}. Locking route.`);
               }, 1500);
             }
           }
@@ -398,11 +444,6 @@ export default function MeshNetworkVis() {
 
     if (!resourceNode || !sosNode) return null;
 
-    const path = [
-        [resourceNode.lat, resourceNode.lng],
-        [sosNode.lat, sosNode.lng]
-    ];
-    
     // A simplified path for visualization
     const responderPath = [...activePath].reverse();
     const positions = responderPath.map(id => {
@@ -450,10 +491,10 @@ export default function MeshNetworkVis() {
         {responderPathPolyline}
 
         {nodes.map(node => (
-          <Marker key={node.id} position={[node.lat, node.lng]} icon={getIcon(node, simulationPhase, sosNodeId.current)}>
+          <Marker key={node.id} position={[node.lat, node.lng]} icon={getIcon(node, simulationPhase, sosNodeId.current, activePath)}>
             <Tooltip permanent direction="top" offset={[0, -10]} className="bg-transparent border-0 text-white shadow-none text-xs">
               <div className="flex flex-col items-center">
-                <Badge variant={RESOURCE_NODE_TYPES.includes(node.type) ? "default" : "secondary"}>{node.id}</Badge>
+                <Badge variant={RESOURCE_NODE_TYPES.includes(node.type) ? "default" : "secondary"}>{node.id.replace(/-/g, ' ')}</Badge>
                 {(node.status !== 'inactive' && simulationPhase !== 'post_rescue') && <p className="mt-1 text-orange-300 capitalize text-[10px]">{node.status}</p>}
               </div>
             </Tooltip>
