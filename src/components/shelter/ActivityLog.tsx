@@ -23,7 +23,7 @@ export default function ActivityLog({ tokens }: ActivityLogProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Activity Log</CardTitle>
+                <CardTitle>Network Activity Log</CardTitle>
                 <CardDescription>Recent check-ins, expirations, and cancellations.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -37,7 +37,7 @@ export default function ActivityLog({ tokens }: ActivityLogProps) {
                                         Token <span className="font-mono">{token.id}</span> was <span className="font-semibold">{token.status}</span>.
                                     </p>
                                     <p className="text-sm text-muted-foreground">
-                                        For {token.personType} on {new Date(token.createdAt).toLocaleDateString()}
+                                        Assigned to <span className="font-semibold">{token.shelterName}</span> on {new Date(token.createdAt).toLocaleDateString()}
                                     </p>
                                 </div>
                             </div>
@@ -48,3 +48,5 @@ export default function ActivityLog({ tokens }: ActivityLogProps) {
         </Card>
     )
 }
+
+    

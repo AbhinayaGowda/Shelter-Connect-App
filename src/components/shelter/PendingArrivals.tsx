@@ -21,6 +21,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { cn } from '@/lib/utils';
+import { ScrollArea } from '../ui/scroll-area';
 
 interface PendingArrivalsProps {
     arrivals: OTCToken[];
@@ -43,7 +44,7 @@ export default function PendingArrivals({ arrivals }: PendingArrivalsProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="font-headline text-2xl">Pending Arrivals</CardTitle>
+                <CardTitle className="font-headline text-2xl">Pending Arrivals (Network-wide)</CardTitle>
                 <CardDescription>Verify OTCs to check people in. Emergency arrivals are highlighted.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -57,56 +58,60 @@ export default function PendingArrivals({ arrivals }: PendingArrivalsProps) {
                     />
                     <Button onClick={handleVerify} size="lg" className="h-12 w-full sm:w-auto"><UserCheck className="mr-2"/>Verify & Check-in</Button>
                 </div>
-                <div className="rounded-md border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>OTC</TableHead>
-                                <TableHead>Type</TableHead>
-                                <TableHead>Expires</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {arrivals.length > 0 ? arrivals.map(token => (
-                                <TableRow key={token.id} className={cn(token.priority && "bg-destructive/10")}>
-                                    <TableCell className="font-mono font-medium">{token.id} {token.priority && <ShieldAlert className="h-4 w-4 inline text-destructive ml-1"/>}</TableCell>
-                                    <TableCell className="capitalize">{token.personType}</TableCell>
-                                    <TableCell>{new Date(token.expiresAt).toLocaleTimeString()}</TableCell>
-                                    <TableCell className="text-right space-x-2">
-                                        <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                                <Button size="sm" variant={token.priority ? "destructive" : "default"} className={cn(isEmergencyMode && token.priority && "h-10")}>
-                                                    {isEmergencyMode && token.priority ? "Quick Accept" : "Check-in"}
-                                                </Button>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>Confirm Arrival for OTC {token.id}?</AlertDialogTitle>
-                                                    <AlertDialogDescription>
-                                                        This will mark the person as arrived and update the shelter's occupancy count. This action cannot be undone.
-                                                    </AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                    <AlertDialogAction onClick={() => updateTokenStatus(token.id, 'arrived')}>Confirm</AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
-                                        <Button variant="ghost" size="sm" onClick={() => updateTokenStatus(token.id, 'cancelled')}>Cancel</Button>
-                                    </TableCell>
-                                </TableRow>
-                            )) : (
+                <ScrollArea className="h-96">
+                    <div className="rounded-md border pr-4">
+                        <Table>
+                            <TableHeader>
                                 <TableRow>
-                                    <TableCell colSpan={5} className="h-24 text-center">
-                                        No pending arrivals.
-                                    </TableCell>
+                                    <TableHead>Shelter</TableHead>
+                                    <TableHead>OTC</TableHead>
+                                    <TableHead>Expires</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </div>
+                            </TableHeader>
+                            <TableBody>
+                                {arrivals.length > 0 ? arrivals.map(token => (
+                                    <TableRow key={token.id} className={cn(token.priority && "bg-destructive/10")}>
+                                        <TableCell className="font-medium text-muted-foreground">{token.shelterName}</TableCell>
+                                        <TableCell className="font-mono font-medium">{token.id} {token.priority && <ShieldAlert className="h-4 w-4 inline text-destructive ml-1"/>}</TableCell>
+                                        <TableCell>{new Date(token.expiresAt).toLocaleTimeString()}</TableCell>
+                                        <TableCell className="text-right space-x-2">
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button size="sm" variant={token.priority ? "destructive" : "default"} className={cn(isEmergencyMode && token.priority && "h-10")}>
+                                                        {isEmergencyMode && token.priority ? "Quick Accept" : "Check-in"}
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Confirm Arrival for OTC {token.id}?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This will mark the person as arrived and update the shelter's occupancy count. This action cannot be undone.
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => updateTokenStatus(token.id, 'arrived')}>Confirm</AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                            <Button variant="ghost" size="sm" onClick={() => updateTokenStatus(token.id, 'cancelled')}>Cancel</Button>
+                                        </TableCell>
+                                    </TableRow>
+                                )) : (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="h-24 text-center">
+                                            No pending arrivals across the network.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </ScrollArea>
             </CardContent>
         </Card>
     );
 }
+
+    

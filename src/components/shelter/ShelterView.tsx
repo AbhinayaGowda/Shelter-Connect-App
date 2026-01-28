@@ -4,50 +4,89 @@ import { useAppContext } from "@/contexts/AppContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import PendingArrivals from "./PendingArrivals";
 import ActivityLog from "./ActivityLog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
+import { Progress } from "../ui/progress";
+import { Building, Users, Clock } from "lucide-react";
 
 export default function ShelterView() {
     const { shelters, otcTokens } = useAppContext();
-    const shelterIdForThisView = "shelter001"; // Mocking as if this is the view for one shelter
     
-    const thisShelter = shelters.find(s => s.id === shelterIdForThisView);
-    const arrivalsForThisShelter = otcTokens.filter(t => t.shelterId === shelterIdForThisView);
-    const pending = arrivalsForThisShelter.filter(t => t.status === 'pending');
-    const arrived = arrivalsForThisShelter.filter(t => t.status === 'arrived');
+    const allPending = otcTokens.filter(t => t.status === 'pending');
+    const allHistory = otcTokens.filter(t => t.status !== 'pending');
 
-    if (!thisShelter) return <p>Shelter not found</p>;
-
-    const capacityPercentage = (thisShelter.capacity.occupied / thisShelter.capacity.total) * 100;
-    const emergencyCapacityPercentage = (arrived.filter(t=>t.priority).length / thisShelter.capacity.total) * 100;
+    const totalCapacity = shelters.reduce((acc, s) => acc + s.capacity.total, 0);
+    const totalOccupied = shelters.reduce((acc, s) => acc + s.capacity.occupied, 0);
+    const overallCapacityPercentage = totalCapacity > 0 ? (totalOccupied / totalCapacity) * 100 : 0;
 
     return (
         <div className="space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline text-2xl">Dashboard: {thisShelter.name}</CardTitle>
-                    <CardDescription>{thisShelter.location.area}</CardDescription>
+                    <CardTitle className="font-headline text-2xl">Shelter Coordination Dashboard</CardTitle>
+                    <CardDescription>A unified view of all shelters in the network.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4 sm:grid-cols-3">
                     <div className="p-4 border rounded-lg">
-                        <h3 className="text-sm font-medium text-muted-foreground">Total Occupancy</h3>
-                        <p className="text-2xl font-bold">{thisShelter.capacity.occupied} / {thisShelter.capacity.total}</p>
-                         <div className="w-full bg-secondary rounded-full h-2.5 mt-2">
-                            <div className={`h-2.5 rounded-full ${capacityPercentage > 90 ? 'bg-destructive' : 'bg-primary'}`} style={{ width: `${capacityPercentage}%` }}></div>
-                        </div>
+                        <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2"><Building className="h-4 w-4"/>Total Shelters</h3>
+                        <p className="text-2xl font-bold">{shelters.length}</p>
                     </div>
                      <div className="p-4 border rounded-lg">
-                        <h3 className="text-sm font-medium text-muted-foreground">Pending Arrivals</h3>
-                        <p className="text-2xl font-bold">{pending.length}</p>
+                        <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2"><Users className="h-4 w-4" />Network Occupancy</h3>
+                        <p className="text-2xl font-bold">{totalOccupied} / {totalCapacity}</p>
+                         <Progress value={overallCapacityPercentage} className="mt-2 h-2.5" />
                     </div>
-                     <div className="p-4 border rounded-lg bg-destructive/10 text-destructive">
-                        <h3 className="text-sm font-medium">Emergency Occupancy</h3>
-                        <p className="text-2xl font-bold">{arrived.filter(t=>t.priority).length} ({emergencyCapacityPercentage.toFixed(0)}%)</p>
+                     <div className="p-4 border rounded-lg">
+                        <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2"><Clock className="h-4 w-4" />Total Pending Arrivals</h3>
+                        <p className="text-2xl font-bold">{allPending.length}</p>
                     </div>
                 </CardContent>
             </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Shelter Network Status</CardTitle>
+                </CardHeader>
+                <CardContent>
+                     <div className="rounded-md border">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Shelter</TableHead>
+                                    <TableHead>Area</TableHead>
+                                    <TableHead className="w-[200px]">Occupancy</TableHead>
+                                    <TableHead className="text-right">Pending</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {shelters.map(shelter => {
+                                    const capacityPercentage = (shelter.capacity.occupied / shelter.capacity.total) * 100;
+                                    const pendingCount = allPending.filter(t => t.shelterId === shelter.id).length;
+                                    return (
+                                        <TableRow key={shelter.id}>
+                                            <TableCell className="font-medium">{shelter.name}</TableCell>
+                                            <TableCell>{shelter.location.area}</TableCell>
+                                            <TableCell>
+                                                <div className="flex items-center gap-2">
+                                                    <span>{shelter.capacity.occupied}/{shelter.capacity.total}</span>
+                                                    <Progress value={capacityPercentage} className="w-24 h-2" />
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-right font-medium">{pendingCount}</TableCell>
+                                        </TableRow>
+                                    )
+                                })}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </CardContent>
+            </Card>
+
             <div className="grid md:grid-cols-2 gap-6">
-                <PendingArrivals arrivals={arrivalsForThisShelter.filter(t => t.status === 'pending')} />
-                <ActivityLog tokens={arrivalsForThisShelter.filter(t => t.status !== 'pending')} />
+                <PendingArrivals arrivals={allPending} />
+                <ActivityLog tokens={allHistory} />
             </div>
         </div>
     );
 }
+
+    

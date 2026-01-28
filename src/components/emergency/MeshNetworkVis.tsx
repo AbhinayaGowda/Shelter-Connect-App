@@ -7,7 +7,7 @@ import "leaflet-defaulticon-compatibility";
 import { MapContainer, TileLayer, Marker, Polyline, Tooltip } from 'react-leaflet';
 import { divIcon, LatLngExpression } from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Smartphone, Shield, Home, HeartPulse, HelpingHand, Wifi, CheckCircle, Clock, AlertTriangle, Send, Hospital, Route, MapPin, Target } from 'lucide-react';
+import { Smartphone, Shield, Home, HeartPulse, HelpingHand, Wifi, CheckCircle, Clock, AlertTriangle, Send, Hospital, Route, MapPin, Target, Bot } from 'lucide-react';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { getDistanceFromLatLonInKm, cn } from '@/lib/utils';
 import nodeData from '@/data/emergency_nodes.json';
@@ -19,7 +19,7 @@ import { ScrollArea } from '../ui/scroll-area';
 // --- TYPES ---
 type NodeType = 'device' | 'police' | 'shelter' | 'medical' | 'ngo';
 type NodeStatus = 'inactive' | 'sos' | 'scanning' | 'discovered' | 'path-candidate' | 'path-active' | 'relaying-sos' | 'relaying-response' | 'relayed' | 'delivered' | 'failed';
-type SimulationPhase = 'idle' | 'sos' | 'searching' | 'path_locked' | 'delivering_sos' | 'sos_delivered' | 'delivering_response' | 'response_delivered' | 'failed' | 'complete' | 'post_rescue';
+type SimulationPhase = 'idle' | 'sos' | 'searching' | 'path_locked' | 'delivering_sos' | 'sos_delivered' | 'assigning_shelter' | 'delivering_response' | 'response_delivered' | 'failed' | 'complete' | 'post_rescue';
 
 interface Node {
   id: string;
@@ -50,6 +50,7 @@ const getIcon = (node: Node, simulationPhase: SimulationPhase, sosNodeId: string
   const isResource = RESOURCE_NODE_TYPES.includes(node.type);
 
   if (simulationPhase === 'post_rescue') {
+      const resourceNodeId = activePath[activePath.length - 1];
       if (node.id === sosNodeId) {
            return divIcon({
               html: `<div class="animate-pulse-green-soft rounded-full p-2"><span class="text-green-300">${renderToStaticMarkup(<Target className="h-8 w-8" />)}</span></div>`,
@@ -57,8 +58,16 @@ const getIcon = (node: Node, simulationPhase: SimulationPhase, sosNodeId: string
               iconSize: [40, 40],
             });
       }
-      if (activePath.includes(node.id)) {
+      if (activePath.includes(node.id) || node.id === resourceNodeId) {
         iconColor = isResource ? 'text-green-400' : 'text-gray-600';
+         if(node.id === resourceNodeId) {
+            iconColor = 'text-green-400';
+             return divIcon({
+                html: `<div><span class="${iconColor}">${renderToStaticMarkup(<IconComponent className="h-10 w-10 animate-pulse" />)}</span></div>`,
+                className: 'bg-transparent border-0',
+                iconSize: [40, 40],
+             });
+         }
       } else if (isResource) {
         iconColor = 'text-blue-300/70';
       } else {
@@ -130,7 +139,7 @@ const PostRescueScreen = ({ sosNodeId, activePath, nodes, onReset } : { sosNodeI
         "SOS Triggered",
         "Nearby Devices Discovered",
         "Bluetooth Mesh Formed",
-        "Relief Camp Identified",
+        "Shelter Assigned by Agent",
         "Response Routed Through Mesh",
     ];
 
@@ -149,7 +158,7 @@ const PostRescueScreen = ({ sosNodeId, activePath, nodes, onReset } : { sosNodeI
                     <CheckCircle className="h-10 w-10"/>
                     Help Is On The Way
                 </h2>
-                <p className="text-lg text-gray-300 mt-2">Your location has been confirmed. Responders are en route.</p>
+                <p className="text-lg text-gray-300 mt-2">Your location has been confirmed. Responders are en route from the assigned shelter.</p>
             </div>
             
             <div className="w-full max-w-6xl grid md:grid-cols-2 gap-6 mt-8">
@@ -215,7 +224,7 @@ const PostRescueScreen = ({ sosNodeId, activePath, nodes, onReset } : { sosNodeI
                                                 {ICONS[resource.type] && React.createElement(ICONS[resource.type], {className: 'h-4 w-4'})}
                                                 {resource.id.replace(/-/g, ' ')}
                                             </p>
-                                            <p className="text-xs text-gray-400 capitalize">{resource.type} - {resource.id === resourceNodeId ? 'Responder Dispatched' : 'Available'}</p>
+                                            <p className="text-xs text-gray-400 capitalize">{resource.type} - {resource.id === resourceNodeId ? <span className="font-bold text-green-400">Responder Dispatched</span> : 'Available'}</p>
                                         </div>
                                         <div className="text-right">
                                             <p className="font-semibold">{resource.distance.toFixed(1)} km</p>
@@ -249,7 +258,7 @@ export default function MeshNetworkVis() {
 
   const log = useCallback((message: string) => {
     const time = new Date().toLocaleTimeString();
-    setStatusLog(prev => [`[${time}] ${message}`, ...prev].slice(0, 5));
+    setStatusLog(prev => [`[${time}] ${message}`, ...prev].slice(0, 10));
   }, []);
 
   const resetSimulation = useCallback(() => {
@@ -364,11 +373,20 @@ export default function MeshNetworkVis() {
 
         case 'sos_delivered':
           const destNodeId = activePath[activePath.length - 1];
-          log(`SOS Delivered to resource node ${destNodeId}. Rescue request accepted.`);
+          log(`SOS Delivered to resource node ${destNodeId}.`);
           setNodes(prev => prev.map(n => n.id === destNodeId ? { ...n, status: 'delivered', lastActivity: Date.now() } : n));
-          setSimulationPhase('delivering_response');
-          log(`Rescue response dispatched from ${destNodeId}.`);
+          setSimulationPhase('assigning_shelter');
           break;
+        
+        case 'assigning_shelter':
+            log("AI Agent: Evaluating proximity...");
+            log("AI Agent: Checking shelter availability...");
+            log(`AI Agent: Assigning nearest shelter...`);
+            setTimeout(() => {
+                log(`Shelter assigned by coordination agent.`);
+                setSimulationPhase('delivering_response');
+            }, 1000);
+            break;
 
         case 'delivering_response':
            if (currentHop > 0) {
@@ -397,7 +415,6 @@ export default function MeshNetworkVis() {
         case 'post_rescue':
             setSimulationRunning(false);
             break;
-
       }
     };
 
@@ -514,7 +531,12 @@ export default function MeshNetworkVis() {
             </div>
         </h3>
         <div className="text-sm mt-2 bg-black/50 p-2 rounded-md h-32 overflow-y-auto font-mono text-xs">
-          {statusLog.map((log, i) => <p key={i} className={i === 0 ? 'text-green-300' : 'text-gray-400'}>{log}</p>)}
+          {statusLog.map((log, i) => {
+            let logClass = 'text-gray-400';
+            if (i === 0) logClass = 'text-green-300';
+            if (log.includes('AI Agent')) logClass = 'text-cyan-300';
+            return <p key={i} className={logClass}>{log}</p>;
+          })}
         </div>
       </div>
       
@@ -524,3 +546,5 @@ export default function MeshNetworkVis() {
     </div>
   );
 }
+
+    
