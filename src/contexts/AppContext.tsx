@@ -17,6 +17,7 @@ interface AppContextType {
   isOnline: boolean;
   shelters: Shelter[];
   updateShelterOccupancy: (shelterId: string, newOccupancy: number) => void;
+  addShelter: (data: { name: string; totalCapacity: number; area: string; landmark: string }) => void;
   otcTokens: OTCToken[];
   generateOTC: (shelter: Shelter, personType: OTCToken['personType'], specialNeeds: OTCToken['specialNeeds']) => OTCToken;
   updateTokenStatus: (tokenId: string, status: OTCToken['status']) => void;
@@ -136,6 +137,42 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       )
     );
   };
+
+  const addShelter = useCallback((data: { name: string; totalCapacity: number; area: string; landmark: string }) => {
+    const newShelter: Shelter = {
+      id: `shelter${Date.now()}`,
+      name: data.name,
+      location: {
+        lat: 19.1 + (Math.random() - 0.5) * 0.1, // Random lat in Mumbai area
+        lng: 72.85 + (Math.random() - 0.5) * 0.1,
+        area: data.area,
+        landmark: data.landmark,
+      },
+      capacity: {
+        total: data.totalCapacity,
+        occupied: 0,
+      },
+      eligibility: {
+        gender: ['any'],
+        ageGroup: ['any'],
+        pets: false,
+        accessibility: [],
+      },
+      amenities: ['food', 'blankets'],
+      languages: ['hi', 'mr'],
+      contact: { phone: '9999999999' },
+      operatingHours: '24 Hours',
+      rules: [],
+      isEmergencyShelter: false,
+      lastUpdated: new Date().toISOString(),
+    };
+
+    setShelters(prev => [...prev, newShelter]);
+    toast({
+      title: 'Shelter Added',
+      description: `${data.name} is now part of the network.`,
+    });
+  }, [setShelters, toast]);
   
   const generateOTC = useCallback((shelter: Shelter, personType: OTCToken['personType'], specialNeeds: OTCToken['specialNeeds']): OTCToken => {
     const newOTC: OTCToken = {
@@ -202,6 +239,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     isOnline,
     shelters,
     updateShelterOccupancy,
+    addShelter,
     otcTokens,
     generateOTC,
     updateTokenStatus,
