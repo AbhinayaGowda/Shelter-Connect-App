@@ -7,7 +7,11 @@ import type { Shelter } from '@/lib/types';
 
 interface BluetoothShareSimulationProps {
   shelter: Shelter;
-  shareData: { numPeople: number };
+  shareData: {
+    name: string;
+    numPeople: number;
+    needs?: string;
+  };
   onDone: () => void;
 }
 
@@ -50,7 +54,7 @@ export default function BluetoothShareSimulation({ shelter, shareData, onDone }:
       case 'sending':
         return `Sending shelter details & user info... (${progress}%)`;
       case 'sent':
-        return 'Shelter details sent successfully!';
+        return 'Information sent successfully!';
       default:
         return '';
     }
@@ -63,7 +67,8 @@ export default function BluetoothShareSimulation({ shelter, shareData, onDone }:
             <div className="flex flex-col items-center">
                 <p className="text-sm font-bold text-muted-foreground">Sending Packet</p>
                 <div className="w-24 border-t-2 border-dashed border-primary my-2 animate-pulse"></div>
-                <p className="text-xs text-muted-foreground">{shelter.name} ({shareData.numPeople} people)</p>
+                <p className="text-xs text-muted-foreground">From: {shareData.name} ({shareData.numPeople} people)</p>
+                <p className="text-xs text-muted-foreground">To Shelter: {shelter.name}</p>
             </div>
             <Smartphone className="h-16 w-16" />
         </div>
@@ -76,7 +81,7 @@ export default function BluetoothShareSimulation({ shelter, shareData, onDone }:
         {status === 'sent' && (
             <div className='flex items-center justify-center gap-2 text-green-600'>
                 <CheckCircle className="h-6 w-6"/>
-                <p className="font-bold text-lg">Transfer Complete</p>
+                <p className="font-bold text-lg">Information Sent Successfully!</p>
             </div>
         )}
     </div>

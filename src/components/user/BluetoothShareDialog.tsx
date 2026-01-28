@@ -21,6 +21,7 @@ import { Rss } from 'lucide-react';
 import BluetoothShareSimulation from './BluetoothShareSimulation';
 
 const formSchema = z.object({
+  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   numPeople: z.coerce.number().min(1, { message: "Must be at least 1 person." }),
   needs: z.string().optional(),
 });
@@ -38,6 +39,7 @@ export default function BluetoothShareDialog({ shelter, onClose }: BluetoothShar
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: "",
       numPeople: 1,
       needs: "",
     },
@@ -70,6 +72,19 @@ export default function BluetoothShareDialog({ shelter, onClose }: BluetoothShar
         {!shareData ? (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Your Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Priya Singh" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="numPeople"
