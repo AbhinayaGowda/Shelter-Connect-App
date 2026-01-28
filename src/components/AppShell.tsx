@@ -3,6 +3,7 @@
 import { useAppContext } from "@/contexts/AppContext";
 import { cn } from "@/lib/utils";
 import { LogOut, Moon, Sun, TriangleAlert, Zap } from 'lucide-react';
+import dynamic from 'next/dynamic';
 
 import ModeSwitcher from './ModeSwitcher';
 import UserView from './user/UserView';
@@ -14,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import type { AppMode, Language } from "@/lib/types";
 import { useState } from "react";
 import LoginDialog from "./auth/LoginDialog";
+
+const MeshNetworkVis = dynamic(() => import('./emergency/MeshNetworkVis'), { ssr: false });
 
 export default function AppShell() {
   const { mode, setMode, isAuthenticated, logout, isEmergencyMode, toggleEmergencyMode, language, setLanguage } = useAppContext();
@@ -33,6 +36,10 @@ export default function AppShell() {
 
 
   const renderView = () => {
+    if (isEmergencyMode) {
+      return <MeshNetworkVis />;
+    }
+
     if (loginDialogForMode) {
       return <LoginDialog mode={loginDialogForMode} onClose={() => setLoginDialogForMode(null)} onSuccess={onLoginSuccess} />;
     }

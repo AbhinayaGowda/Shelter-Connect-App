@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useAppContext } from "@/contexts/AppContext";
 import type { Shelter } from "@/lib/types";
+import { getDistanceFromLatLonInKm } from "@/lib/utils";
 
 import ShelterFilters from "./ShelterFilters";
 import ShelterCard from "./ShelterCard";
@@ -18,20 +19,6 @@ const ShelterMap = dynamic(() => import('../StaticMap'), {
     ssr: false,
     loading: () => <div className="w-full h-full rounded-lg bg-muted animate-pulse" />
 });
-
-function getDistanceFromLatLonInKm(lat1: number, lon1: number, lat2: number, lon2: number) {
-    const R = 6371; // Radius of the earth in km
-    const dLat = (lat2 - lat1) * (Math.PI/180);
-    const dLon = (lon2 - lon1) * (Math.PI/180); 
-    const a = 
-      Math.sin(dLat/2) * Math.sin(dLat/2) +
-      Math.cos(lat1 * (Math.PI/180)) * Math.cos(lat2 * (Math.PI/180)) * 
-      Math.sin(dLon/2) * Math.sin(dLon/2)
-      ; 
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
-    const d = R * c; // Distance in km
-    return d;
-}
 
 export default function UserView() {
     const { shelters, userFilters, isEmergencyMode, userLocation, fetchUserLocation, sharingShelter, setSharingShelter } = useAppContext();

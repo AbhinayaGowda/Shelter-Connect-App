@@ -39,29 +39,6 @@ export type OTCToken = {
   priority: boolean; // true if emergency
 };
 
-export type BluetoothNode = {
-  id: string;
-  area: string;
-  lat: number;
-  lng: number;
-};
-
-export type BluetoothConnection = {
-  from: string;
-  to: string;
-  distance: number;
-};
-
-export type BluetoothPacket = {
-  packetId: string;
-  token: OTCToken;
-  hopCount: number;
-  maxHops: number;
-  route: string[];
-  currentNodeIndex: number;
-  status: 'queued' | 'hopping' | 'delivered' | 'failed';
-};
-
 export type AppMode = 'User' | 'Agent' | 'Shelter';
 
 export type Language = 'en' | 'hi' | 'mr';

@@ -96,3 +96,50 @@
     --ring: 16 100% 57%;
   }
 }
+
+@layer utilities {
+  @keyframes pulse-red {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 1;
+      filter: drop-shadow(0 0 2px #f00);
+    }
+    50% {
+      transform: scale(1.2);
+      opacity: 0.8;
+      filter: drop-shadow(0 0 5px #f00);
+    }
+  }
+
+  @keyframes wave {
+    0% {
+      transform: scale(0.5);
+      opacity: 0.5;
+    }
+    100% {
+      transform: scale(2.5);
+      opacity: 0;
+    }
+  }
+
+  .animate-pulse-red {
+    animation: pulse-red 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-wave {
+    animation: wave 2s ease-out infinite;
+  }
+
+  @keyframes move-packet {
+    from {
+      offset-distance: 0%;
+    }
+    to {
+      offset-distance: 100%;
+    }
+  }
+
+  .animate-move-packet {
+    animation: move-packet 2s linear forwards;
+  }
+}

@@ -1,10 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import type { Shelter, OTCToken, BluetoothPacket, AppMode, Language, UserFilters, AuthState } from '@/lib/types';
+import type { Shelter, OTCToken, AppMode, Language, UserFilters, AuthState } from '@/lib/types';
 import useLocalStorage from '@/hooks/useLocalStorage';
 import shelterData from '@/data/shelters.json';
-import bluetoothNodeData from '@/data/bluetooth_nodes.json';
 import { useToast } from "@/hooks/use-toast";
 import { LatLngExpression } from 'leaflet';
 
@@ -21,7 +20,6 @@ interface AppContextType {
   otcTokens: OTCToken[];
   generateOTC: (shelter: Shelter, personType: OTCToken['personType'], specialNeeds: OTCToken['specialNeeds']) => OTCToken;
   updateTokenStatus: (tokenId: string, status: OTCToken['status']) => void;
-  bluetoothQueue: BluetoothPacket[];
   getShelterById: (id: string) => Shelter | undefined;
   translations: (key: string) => string;
   userFilters: UserFilters;
@@ -55,7 +53,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   
   const [shelters, setShelters] = useLocalStorage<Shelter[]>('shelters', shelterData.shelters);
   const [otcTokens, setOtcTokens] = useLocalStorage<OTCToken[]>('otcTokens', []);
-  const [bluetoothQueue, setBluetoothQueue] = useLocalStorage<BluetoothPacket[]>('bluetoothQueue', []);
   const [userFilters, setUserFilters] = useState<UserFilters>({ gender: 'any', ageGroup: 'any', pets: false, accessibility: [] });
   
   const [isAuthenticated, setIsAuthenticated] = useLocalStorage<AuthState>('isAuthenticated', { Agent: false, Shelter: false });
@@ -67,6 +64,34 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const toggleEmergencyMode = useCallback((force?: boolean) => {
     setEmergencyMode(prev => force !== undefined ? force : !prev);
   }, [setEmergencyMode]);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => {
+        setIsOnline(false);
+        if (!isEmergencyMode) {
+            toggleEmergencyMode(true);
+            toast({
+                title: "Connectivity Lost",
+                description: "Emergency Mode activated automatically.",
+                variant: "destructive",
+            });
+        }
+    };
+
+    if (typeof window !== 'undefined') {
+        setIsOnline(window.navigator.onLine);
+        window.addEventListener('online', handleOnline);
+        window.addEventListener('offline', handleOffline);
+    }
+
+    return () => {
+        if (typeof window !== 'undefined') {
+            window.removeEventListener('online', handleOnline);
+            window.removeEventListener('offline', handleOffline);
+        }
+    };
+  }, [isEmergencyMode, toggleEmergencyMode, toast]);
   
   const setMode = (newMode: AppMode) => {
     if (newMode !== 'User' && !isAuthenticated[newMode]) {
@@ -104,34 +129,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => {
-        setIsOnline(false);
-        if (!isEmergencyMode) {
-            toggleEmergencyMode(true);
-            toast({
-                title: "Connectivity Lost",
-                description: "Emergency Mode activated automatically.",
-                variant: "destructive",
-            });
-        }
-    };
-
-    if (typeof window !== 'undefined') {
-        setIsOnline(window.navigator.onLine);
-        window.addEventListener('online', handleOnline);
-        window.addEventListener('offline', handleOffline);
-    }
-
-    return () => {
-        if (typeof window !== 'undefined') {
-            window.removeEventListener('online', handleOnline);
-            window.removeEventListener('offline', handleOffline);
-        }
-    };
-  }, [isEmergencyMode, toggleEmergencyMode, toast]);
-
   const updateShelterOccupancy = (shelterId: string, newOccupancy: number) => {
     setShelters(prevShelters =>
       prevShelters.map(s =>
@@ -157,23 +154,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setOtcTokens(prev => [...prev, newOTC]);
 
     if (!isOnline) {
-      const newPacket: BluetoothPacket = {
-        packetId: `pkt-${newOTC.id}`,
-        token: newOTC,
-        hopCount: 0,
-        maxHops: 5,
-        route: [],
-        currentNodeIndex: 0,
-        status: 'queued',
-      };
-      setBluetoothQueue(prev => [...prev, newPacket]);
       toast({ title: "Offline: OTC Queued", description: "Your request is queued for Bluetooth relay." });
     } else {
         toast({ title: "OTC Generated", description: `Your code is ${newOTC.id}.`});
     }
 
     return newOTC;
-  }, [isEmergencyMode, isOnline, setOtcTokens, setBluetoothQueue, toast]);
+  }, [isEmergencyMode, isOnline, setOtcTokens, toast]);
 
   const updateTokenStatus = useCallback((tokenId: string, status: OTCToken['status']) => {
     setOtcTokens(prevTokens => {
@@ -187,39 +174,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       return prevTokens.map(t => (t.id === tokenId ? { ...t, status } : t));
     });
   }, [setOtcTokens, shelters, updateShelterOccupancy]);
-
-  // Bluetooth simulation loop
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setBluetoothQueue(prevQueue => {
-        const newQueue = [...prevQueue];
-        const packetToProcess = newQueue.find(p => p.status === 'queued' || p.status === 'hopping');
-
-        if (packetToProcess) {
-          if (packetToProcess.status === 'queued') {
-            packetToProcess.status = 'hopping';
-          }
-          
-          packetToProcess.hopCount += 1;
-          
-          if (packetToProcess.hopCount >= 3 || (packetToProcess.token.priority && packetToProcess.hopCount >= 1) ) {
-            packetToProcess.status = 'delivered';
-            setTimeout(() => {
-                toast({ title: "Packet Delivered!", description: `OTC ${packetToProcess.token.id} reached the shelter.`});
-            }, 500);
-            return newQueue.filter(p => p.packetId !== packetToProcess.packetId);
-          } else if (packetToProcess.hopCount >= packetToProcess.maxHops) {
-            packetToProcess.status = 'failed';
-            toast({ title: "Packet Failed", description: `Could not deliver OTC ${packetToProcess.token.id}. Please try SMS fallback.`, variant: 'destructive'});
-            return newQueue;
-          }
-        }
-        return newQueue;
-      });
-    }, 5000); // Run every 5 seconds
-
-    return () => clearInterval(interval);
-  }, [setBluetoothQueue, toast]);
 
   // Token expiration
   useEffect(() => {
@@ -251,7 +205,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     otcTokens,
     generateOTC,
     updateTokenStatus,
-    bluetoothQueue,
     getShelterById,
     translations,
     userFilters,
