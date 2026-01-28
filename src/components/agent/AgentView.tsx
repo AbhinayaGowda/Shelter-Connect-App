@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -39,22 +40,32 @@ const allocationEngine = (shelters: Shelter[], isEmergency: boolean): Shelter | 
     }
     const userLocation = { lat: 19.07, lng: 72.88 };
 
-    const sortedShelters = [...shelters]
+    const sheltersWithDistance = [...shelters]
         .map(s => ({
             ...s,
             distance: getDistanceFromLatLonInKm(userLocation.lat, userLocation.lng, s.location.lat, s.location.lng)
-        }))
-        .sort((a,b) => a.distance - b.distance);
-    
+        }));
+
+    let candidateShelters: (Shelter & {distance: number})[];
+
     if (isEmergency) {
-        return sortedShelters.find(s => s.isEmergencyShelter && s.capacity.occupied < s.capacity.total) || null;
+        candidateShelters = sheltersWithDistance.filter(s => s.isEmergencyShelter && s.capacity.occupied < s.capacity.total && s.distance < 10);
+    } else {
+        candidateShelters = sheltersWithDistance.filter(s => {
+            if (s.capacity.occupied / s.capacity.total > 0.95) return false;
+            if (s.distance > 7) return false; // slightly larger radius
+            return true;
+        });
     }
 
-    return sortedShelters.find(s => {
-        if (s.capacity.occupied / s.capacity.total > 0.9) return false;
-        if (s.distance > 5) return false; // Increased range slightly
-        return true;
-    }) || sortedShelters[0] || null; // Fallback to closest if no ideal one is found
+    if (candidateShelters.length > 0) {
+        const randomIndex = Math.floor(Math.random() * candidateShelters.length);
+        return candidateShelters[randomIndex];
+    }
+
+    // Fallback: if no candidates, find the absolute closest shelter with any capacity.
+    const sortedShelters = sheltersWithDistance.sort((a,b) => a.distance - b.distance);
+    return sortedShelters.find(s => s.capacity.occupied < s.capacity.total) || null;
 };
 
 
@@ -79,10 +90,10 @@ export default function AgentView() {
             { msg: "Initializing AI allocation protocol...", delay: 500 },
             { msg: `Parsing requirements: ${personType}, Needs: ${specialNeeds.join(', ') || 'none'}`, delay: 800 },
             { msg: "Accessing real-time shelter network data...", delay: 1000 },
-            { msg: "Analyzing occupancy, distance, and eligibility filters...", delay: 1500 },
-            { msg: isEmergency ? "Prioritizing nearest emergency-ready shelters..." : "Applying standard allocation algorithm...", delay: 1200 },
-            { msg: "Cross-referencing with mesh network traffic data...", delay: 800 },
-            { msg: "Finalizing optimal shelter match...", delay: 500 },
+            { msg: "Scanning nearby shelters for suitability and capacity...", delay: 1500 },
+            { msg: "Balancing distribution to prevent congestion...", delay: 1200 },
+            { msg: isEmergency ? "Applying emergency priority filters..." : "Identifying pool of suitable shelters...", delay: 800 },
+            { msg: "Finalizing fair and optimal assignment...", delay: 500 },
         ];
 
         let cumulativeDelay = 0;
