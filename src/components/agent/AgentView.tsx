@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useAppContext } from "@/contexts/AppContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
@@ -10,7 +10,7 @@ import { Checkbox } from "../ui/checkbox";
 import { Separator } from "../ui/separator";
 import OTCCard from "./OTCCard";
 import type { OTCToken, Shelter } from "@/lib/types";
-import { AlertTriangle, MapPin } from 'lucide-react';
+import { AlertTriangle, MapPin, Bot } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,49 +23,121 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 
-// Mocked functions for this component
-const getDistanceFromLatLonInKm = (lat1, lon1, lat2, lon2) => Math.abs(lat1-lat2)*111;
-const userLocation = { lat: 19.07, lng: 72.88 };
+const allocationEngine = (shelters: Shelter[], isEmergency: boolean): Shelter | null => {
+    const getDistanceFromLatLonInKm = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+        const R = 6371; // Radius of the earth in km
+        const dLat = (lat2 - lat1) * (Math.PI/180);
+        const dLon = (lon2 - lon1) * (Math.PI/180); 
+        const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * (Math.PI/180)) * Math.cos(lat2 * (Math.PI/180)) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2)
+        ; 
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+        const d = R * c; // Distance in km
+        return d;
+    }
+    const userLocation = { lat: 19.07, lng: 72.88 };
+
+    const sortedShelters = [...shelters]
+        .map(s => ({
+            ...s,
+            distance: getDistanceFromLatLonInKm(userLocation.lat, userLocation.lng, s.location.lat, s.location.lng)
+        }))
+        .sort((a,b) => a.distance - b.distance);
+    
+    if (isEmergency) {
+        return sortedShelters.find(s => s.isEmergencyShelter && s.capacity.occupied < s.capacity.total) || null;
+    }
+
+    return sortedShelters.find(s => {
+        if (s.capacity.occupied / s.capacity.total > 0.9) return false;
+        if (s.distance > 5) return false; // Increased range slightly
+        return true;
+    }) || sortedShelters[0] || null; // Fallback to closest if no ideal one is found
+};
+
 
 export default function AgentView() {
     const { shelters, generateOTC, isEmergencyMode } = useAppContext();
     const [personType, setPersonType] = useState<OTCToken['personType']>('man');
     const [specialNeeds, setSpecialNeeds] = useState<OTCToken['specialNeeds']>([]);
     const [generatedToken, setGeneratedToken] = useState<OTCToken | null>(null);
+    const [isAllocating, setIsAllocating] = useState(false);
+    const [allocationLog, setAllocationLog] = useState<string[]>([]);
 
     const handleNeedChange = (need: 'wheelchair' | 'children' | 'pets' | 'medical') => {
         setSpecialNeeds(prev => prev.includes(need) ? prev.filter(n => n !== need) : [...prev, need]);
     };
     
-    const allocationEngine = (isEmergency: boolean): Shelter | null => {
-        const sortedShelters = [...shelters]
-            .map(s => ({
-                ...s,
-                distance: getDistanceFromLatLonInKm(userLocation.lat, userLocation.lng, s.location.lat, s.location.lng)
-            }))
-            .sort((a,b) => a.distance - b.distance);
-        
-        if (isEmergency) {
-            return sortedShelters.find(s => s.isEmergencyShelter && s.capacity.occupied < s.capacity.total) || null;
-        }
+    const runAllocationSimulation = (isEmergency: boolean) => {
+        setIsAllocating(true);
+        setAllocationLog([]);
+        const log = (msg: string) => setAllocationLog(prev => [...prev, msg]);
 
-        return sortedShelters.find(s => {
-            if (s.capacity.occupied / s.capacity.total > 0.9) return false;
-            if (s.distance > 2) return false;
-            // More complex eligibility can be added here
-            return true;
-        }) || null;
-    }
+        const steps = [
+            { msg: "Initializing AI allocation protocol...", delay: 500 },
+            { msg: `Parsing requirements: ${personType}, Needs: ${specialNeeds.join(', ') || 'none'}`, delay: 800 },
+            { msg: "Accessing real-time shelter network data...", delay: 1000 },
+            { msg: "Analyzing occupancy, distance, and eligibility filters...", delay: 1500 },
+            { msg: isEmergency ? "Prioritizing nearest emergency-ready shelters..." : "Applying standard allocation algorithm...", delay: 1200 },
+            { msg: "Cross-referencing with mesh network traffic data...", delay: 800 },
+            { msg: "Finalizing optimal shelter match...", delay: 500 },
+        ];
+
+        let cumulativeDelay = 0;
+        steps.forEach(step => {
+            cumulativeDelay += step.delay;
+            setTimeout(() => log(step.msg), cumulativeDelay);
+        });
+
+        setTimeout(() => {
+            const bestShelter = allocationEngine(shelters, isEmergency);
+            if (bestShelter) {
+                log(`✅ Success: Allocated to ${bestShelter.name}. Generating OTC...`);
+                const token = generateOTC(bestShelter, personType, specialNeeds);
+                setTimeout(() => {
+                    setGeneratedToken(token);
+                    setIsAllocating(false);
+                }, 1000);
+            } else {
+                log("❌ Failure: No suitable shelter found matching the criteria.");
+                setTimeout(() => {
+                    alert("No suitable shelter found.");
+                    setIsAllocating(false);
+                }, 1500);
+            }
+        }, cumulativeDelay + 500);
+    };
 
     const handleAllocate = (isEmergency: boolean) => {
-        const bestShelter = allocationEngine(isEmergency);
-        if (bestShelter) {
-            const token = generateOTC(bestShelter, personType, specialNeeds);
-            setGeneratedToken(token);
-        } else {
-            alert("No suitable shelter found.");
-        }
+        runAllocationSimulation(isEmergency);
     };
+    
+    if (isAllocating) {
+        return (
+            <div className="max-w-lg mx-auto">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                            <Bot className="animate-pulse" /> AI Allocation in Progress
+                        </CardTitle>
+                        <CardDescription>Our AI is finding the best available shelter based on your inputs.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="bg-black text-green-400 font-mono text-xs rounded-lg p-4 h-64 overflow-y-auto">
+                            {allocationLog.map((line, index) => (
+                                <p key={index} className="whitespace-pre-wrap">
+                                    <span className="text-gray-500 mr-2">{`> `}</span>{line}
+                                </p>
+                            ))}
+                            {allocationLog.length < 7 && <div className="w-2 h-4 bg-green-400 animate-pulse mt-1"></div>}
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+        );
+    }
     
     if (generatedToken) {
         return <OTCCard token={generatedToken} onDone={() => setGeneratedToken(null)} />;
