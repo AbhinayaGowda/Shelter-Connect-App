@@ -4,26 +4,17 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css';
 import "leaflet-defaulticon-compatibility";
 
-import { MapContainer, TileLayer, Marker, Tooltip, useMap, Polyline } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Tooltip, Polyline } from 'react-leaflet';
 import type { Shelter } from "@/lib/types";
 import { LatLngExpression, divIcon } from 'leaflet';
 import { Building } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { useEffect } from 'react';
 
 interface InteractiveMapProps {
   shelters: (Shelter & {distance: number})[];
   selectedShelter?: Shelter | null;
   center: LatLngExpression;
   userLocation: LatLngExpression | null;
-}
-
-function ChangeView({ center, zoom }: { center: LatLngExpression, zoom: number }) {
-  const map = useMap();
-  useEffect(() => {
-    map.setView(center, zoom);
-  }, [map, center, zoom]);
-  return null;
 }
 
 export default function StaticMap({ shelters, selectedShelter, center, userLocation }: InteractiveMapProps) {
@@ -43,7 +34,6 @@ export default function StaticMap({ shelters, selectedShelter, center, userLocat
 
   return (
     <MapContainer center={center} zoom={13} scrollWheelZoom={true} className="w-full h-full rounded-lg shadow-lg">
-      <ChangeView center={center} zoom={13} />
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

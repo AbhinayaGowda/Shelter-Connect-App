@@ -91,7 +91,7 @@ export default function UserView() {
             <div className="flex flex-col gap-4">
                 {!isEmergencyMode && <ShelterFilters />}
                 <div className="lg:hidden h-64">
-                    <ShelterMap shelters={filteredShelters} selectedShelter={selectedShelter} center={mapCenter} userLocation={userLocation} />
+                    <ShelterMap key={JSON.stringify(mapCenter)} shelters={filteredShelters} selectedShelter={selectedShelter} center={mapCenter} userLocation={userLocation} />
                 </div>
                 {isEmergencyMode && (
                      <Alert variant="destructive">
@@ -148,7 +148,7 @@ export default function UserView() {
                 </ScrollArea>
             </div>
             <div className="hidden lg:block sticky top-24 h-[calc(100vh-12rem)]">
-                <ShelterMap shelters={filteredShelters} selectedShelter={selectedShelter} center={mapCenter} userLocation={userLocation} />
+                <ShelterMap key={JSON.stringify(mapCenter)} shelters={filteredShelters} selectedShelter={selectedShelter} center={mapCenter} userLocation={userLocation} />
             </div>
         </div>
         </>

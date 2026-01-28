@@ -58,7 +58,7 @@ export default function LoginDialog({ mode, onClose, onSuccess }: LoginDialogPro
             <Label htmlFor="password">Password</Label>
             <Input
               id="password"
-              type="password"
+              type="text"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
